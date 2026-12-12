@@ -28,6 +28,44 @@ The device joins zigbee2mqtt as a **mesh router** and exposes a standard HA
 
 There is no backlight control pin: the display backlight is hard-wired on.
 
+### Display module
+
+The 7-pin GC9A01 module uses SPI here — `SCL`/`SDA` are the SPI clock/data
+lines, not I2C:
+
+| Module pin | ESP32-C6   | GPIO | Notes                    |
+|------------|------------|------|--------------------------|
+| VCC        | 3V3        | —    | 3.3 V only               |
+| GND        | GND        | —    | common ground            |
+| SCL        | SPI SCK    | 6    |                          |
+| SDA        | SPI MOSI   | 7    |                          |
+| DC         | GPIO       | 1    | command/data select      |
+| CS         | GPIO       | 3    |                          |
+| RST        | GPIO       | 0    |                          |
+| BLK        | 3V3        | —    | if present; backlight on |
+
+MISO is not connected: the panel is write-only on this board.
+
+### LED strip MOSFETs
+
+The warm and cool cathode channels are switched low-side by two IRLB8721
+N-channel MOSFETs. TO-220 pinout, front view: **Gate – Drain – Source**
+(the tab is the Drain).
+
+```
+GPIO18 ──[100–220 Ω]── Gate Q1 (warm)
+GPIO19 ──[100–220 Ω]── Gate Q2 (cool)
+Gate–Source (each Q): 10 kΩ pull-down
+Source Q1/Q2 ───────── GND (common with ESP32)
+Drain Q1 ───────────── warm channel (−)
+Drain Q2 ───────────── cool channel (−)
+Strip common anode (+) ─ +12/24 V PSU
+PSU GND ──────────────── ESP32 GND
+```
+
+The firmware drives the gates active-high with 11-bit LEDC PWM (duty 0 = off).
+The IRLB8721 is logic-level and turns on from 3.3 V.
+
 Warm/cool channels are mixed from the requested CCT
 (`warm = (mireds-min)/(max-min)`), gamma-corrected (1.5) and driven over a
 smooth fade (default transition 200 ms).
