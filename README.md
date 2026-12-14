@@ -66,6 +66,18 @@ PSU GND ──────────────── ESP32 GND
 The firmware drives the gates active-high with 11-bit LEDC PWM (duty 0 = off).
 The IRLB8721 is logic-level and turns on from 3.3 V.
 
+### Encoder
+
+| Encoder pin | ESP32-C6 | GPIO | Notes |
+|-------------|----------|------|-------|
+| S1          | GPIO     | 4    | quadrature A (CLK), internal pull-up |
+| S2          | GPIO     | 5    | quadrature B (DT), internal pull-up |
+| KEY         | GPIO     | 2    | button, active low, internal pull-up |
+| GND         | GND      | —    | common |
+
+If your encoder module also has VCC, connect it to 3V3. Swapping S1/S2 only
+reverses the rotation direction.
+
 Warm/cool channels are mixed from the requested CCT
 (`warm = (mireds-min)/(max-min)`), gamma-corrected (1.5) and driven over a
 smooth fade (default transition 200 ms).
